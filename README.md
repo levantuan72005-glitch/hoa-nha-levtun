@@ -12,6 +12,14 @@ Gồm trang chủ, danh sách/chi tiết sản phẩm, giỏ hàng, thanh toán,
 
 Tài khoản mẫu: admin `admin@flowershop.vn` / `admin123`, khách `an@example.com` / `123456`.
 
+## Deploy online
+
+Web là Java JSP/Servlet + MySQL nên không chạy trên Vercel được.
+Bản deploy dùng **Render (Docker)** + **MySQL miễn phí TiDB Cloud**,
+hướng dẫn từng bước trong [HUONG-DAN-DEPLOY.md](HUONG-DAN-DEPLOY.md).
+Code đọc cấu hình database từ biến môi trường `DB_URL` / `DB_USER` / `DB_PASS`,
+không đặt thì tự dùng localhost như khi chạy NetBeans.
+
 ---
 
 ## Bản Hoa nhà LevTun v6 (2026-12-11) — thêm 12 sản phẩm, tổng 36

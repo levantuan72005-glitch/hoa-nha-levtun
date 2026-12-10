@@ -1,0 +1,18 @@
+# Cấu hình deploy Render — xem HUONG-DAN-DEPLOY.md để biết từng bước.
+# Render đọc file này khi bạn chọn "New Blueprint" hoặc tạo Web Service từ repo.
+services:
+  - type: web
+    name: hoa-nha-levtun
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /home
+    envVars:
+      # Điền 3 biến này trên trang Render (Environment), lấy từ TiDB Cloud MySQL.
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
