@@ -1,0 +1,286 @@
+/* Giao diện quản trị Hoa nhà LevTun: sidebar tối 270px, header 50px, nội dung sáng. */
+:root {
+    --admin-gray: #363f4d;
+    --admin-gray-dark: #2b333f;
+    --admin-sidebar-width: 270px;
+    --admin-header-height: 50px;
+    --admin-accent: #d6336c;
+    --admin-bg: #f4f6f9;
+    --admin-border: #e3e8ef;
+}
+
+body.admin-body {
+    background: var(--admin-bg);
+    color: #24303f;
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+}
+
+.admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--admin-sidebar-width);
+    background: var(--admin-gray);
+    color: #dbe2ec;
+    z-index: 1030;
+    overflow-y: auto;
+    transition: width .2s ease;
+}
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--admin-header-height);
+    padding: 0 18px;
+    background: var(--admin-gray-dark);
+    color: #fff;
+    font-size: 19px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.admin-brand:hover { color: #fff; }
+.admin-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--admin-accent);
+    font-size: 16px;
+    flex: 0 0 auto;
+}
+
+.admin-menu { list-style: none; margin: 12px 0; padding: 0; }
+.admin-menu li { margin: 2px 0; }
+.admin-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 18px;
+    color: #dbe2ec;
+    text-decoration: none;
+    white-space: nowrap;
+    border-left: 3px solid transparent;
+}
+.admin-menu a:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.admin-menu a.active {
+    background: rgba(214, 51, 108, .18);
+    border-left-color: var(--admin-accent);
+    color: #fff;
+    font-weight: 600;
+}
+.admin-menu .admin-menu-icon {
+    width: 20px;
+    text-align: center;
+    flex: 0 0 auto;
+    font-size: 15px;
+}
+.admin-menu-sep { border-top: 1px solid rgba(255, 255, 255, .12); margin: 12px 0; }
+
+.admin-header {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: var(--admin-sidebar-width);
+    height: var(--admin-header-height);
+    background: #fff;
+    border-bottom: 1px solid var(--admin-border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 20px;
+    z-index: 1020;
+    transition: left .2s ease;
+}
+
+.admin-toggle {
+    border: 1px solid var(--admin-border);
+    background: #fff;
+    border-radius: 6px;
+    width: 36px;
+    height: 32px;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+}
+.admin-header-title { font-size: 17px; font-weight: 700; margin: 0; }
+.admin-header-user { margin-left: auto; color: #5b6b7d; font-size: 14px; white-space: nowrap; }
+.admin-header-user a { color: var(--admin-accent); text-decoration: none; font-weight: 600; }
+
+.admin-main {
+    margin-left: var(--admin-sidebar-width);
+    padding: calc(var(--admin-header-height) + 22px) 24px 40px;
+    transition: margin-left .2s ease;
+}
+
+/* Sidebar thu gọn */
+body.sidebar-collapsed { --admin-sidebar-width: 70px; }
+body.sidebar-collapsed .admin-brand-text,
+body.sidebar-collapsed .admin-menu-name { display: none; }
+body.sidebar-collapsed .admin-menu a { justify-content: center; padding: 12px 0; }
+body.sidebar-collapsed .admin-brand { justify-content: center; padding: 0; }
+
+.admin-panel {
+    background: #fff;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 22px;
+    box-shadow: 0 1px 3px rgba(36, 48, 63, .05);
+}
+
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+.admin-toolbar h2 { font-size: 20px; margin: 0; }
+.admin-search { display: flex; gap: 8px; flex-wrap: wrap; }
+.admin-search .form-control, .admin-search .form-select { width: auto; min-width: 200px; }
+
+.admin-btn {
+    display: inline-block;
+    border: 1px solid var(--admin-accent);
+    background: var(--admin-accent);
+    color: #fff;
+    border-radius: 6px;
+    padding: 7px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.admin-btn:hover { background: #b92a5b; color: #fff; }
+.admin-btn-outline { background: #fff; color: #24303f; border-color: #c9d3df; }
+.admin-btn-outline:hover { background: #eef2f7; color: #24303f; }
+.admin-btn-danger { background: #fff; color: #c92a2a; border-color: #e5a3a3; }
+.admin-btn-danger:hover { background: #c92a2a; color: #fff; }
+.admin-btn-sm { padding: 4px 10px; font-size: 13px; }
+
+.admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.admin-table th, .admin-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--admin-border);
+    vertical-align: middle;
+    text-align: left;
+}
+.admin-table thead th { background: #f7f9fc; color: #5b6b7d; font-size: 13px; }
+.admin-table tbody tr:hover { background: #fafcfe; }
+.admin-thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; }
+.admin-thumb-wide { width: 96px; height: 52px; object-fit: cover; border-radius: 6px; }
+.admin-actions { white-space: nowrap; text-align: right !important; }
+.admin-actions form { display: inline-block; margin: 0; }
+.admin-empty { text-align: center; color: #8494a7; padding: 28px 12px !important; }
+
+.admin-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #e6f4ea;
+    color: #1e7e34;
+}
+.admin-badge-off { background: #f1f3f5; color: #6c757d; }
+.admin-badge-warn { background: #fff3cd; color: #856404; }
+.admin-badge-info { background: #e7f0fe; color: #1a56db; }
+.admin-badge-danger { background: #fde8e8; color: #c92a2a; }
+
+.admin-form label { font-weight: 600; font-size: 14px; margin-bottom: 5px; display: block; }
+.admin-form .form-group { margin-bottom: 16px; }
+.admin-form-actions { display: flex; gap: 10px; margin-top: 22px; }
+.admin-check { display: flex; align-items: center; gap: 8px; padding-top: 30px; }
+.admin-check label { margin: 0; }
+
+.admin-pagination { display: flex; gap: 6px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+.admin-pagination a, .admin-pagination span {
+    min-width: 36px;
+    text-align: center;
+    padding: 6px 10px;
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    background: #fff;
+    color: #24303f;
+    text-decoration: none;
+    font-size: 14px;
+}
+.admin-pagination .current { background: var(--admin-accent); border-color: var(--admin-accent); color: #fff; font-weight: 700; }
+
+/* Hộp số liệu trang tổng quan */
+.admin-boxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+.admin-box {
+    background: #fff;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(36, 48, 63, .05);
+}
+.admin-box-label { color: #5b6b7d; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+.admin-box-value { font-size: 28px; font-weight: 800; margin: 6px 0 2px; color: #24303f; }
+.admin-box-note { color: #8494a7; font-size: 13px; }
+
+/* Biểu đồ cột doanh thu */
+.admin-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    height: 230px;
+    padding: 18px 8px 0;
+    border-bottom: 2px solid var(--admin-border);
+}
+.admin-chart-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    min-width: 0;
+}
+.admin-chart-value { font-size: 11px; color: #5b6b7d; margin-bottom: 6px; white-space: nowrap; }
+.admin-chart-bar {
+    width: min(52px, 80%);
+    min-height: 2px;
+    background: linear-gradient(180deg, #e7548c, var(--admin-accent));
+    border-radius: 6px 6px 0 0;
+}
+.admin-chart-labels { display: flex; gap: 14px; padding: 8px; }
+.admin-chart-labels span { flex: 1; text-align: center; font-size: 12px; color: #5b6b7d; }
+
+.admin-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 6px 28px;
+    font-size: 14px;
+}
+.admin-detail-grid dt { color: #5b6b7d; font-weight: 600; }
+.admin-detail-grid dd { margin: 0 0 10px; }
+
+@media (max-width: 900px) {
+    body.admin-body { --admin-sidebar-width: 70px; }
+    .admin-brand-text, .admin-menu-name { display: none; }
+    .admin-menu a { justify-content: center; padding: 12px 0; }
+    .admin-brand { justify-content: center; padding: 0; }
+    body.sidebar-collapsed { --admin-sidebar-width: 270px; }
+    body.sidebar-collapsed .admin-brand-text,
+    body.sidebar-collapsed .admin-menu-name { display: inline; }
+    body.sidebar-collapsed .admin-menu a { justify-content: flex-start; padding: 11px 18px; }
+    .admin-main { padding-left: 14px; padding-right: 14px; }
+    .admin-table-wrap { overflow-x: auto; }
+}
+
+/* Logo Hoa nhà LevTun trong admin */
+.admin-brand-script { font-family: "Great Vibes", "Segoe Script", cursive; font-size: 24px; font-weight: 400; color: #e8a7bf; }
+.admin-brand-name { font-family: "Playfair Display", Georgia, serif; font-size: 18px; font-weight: 600; letter-spacing: 1.5px; }

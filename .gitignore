@@ -1,0 +1,16 @@
+# NetBeans / Ant build output
+build/
+dist/
+*.class
+*.war
+nbproject/private/
+nbbuild/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
