@@ -143,15 +143,15 @@
                         <p class="fs-account-note">Bạn chưa lưu địa chỉ nào. Thêm địa chỉ bên dưới để thanh toán nhanh hơn.</p>
                     </c:if>
                     <c:forEach items="${addresses}" var="addr">
-                        <div class="fs-address-card ${addr.default ? 'is-default' : ''}">
+                        <div class="fs-address-card ${addr.isDefault ? 'is-default' : ''}">
                             <div class="fs-address-head">
                                 <strong><c:out value="${addr.receiver}"/></strong>
-                                <c:if test="${addr.default}"><span class="fs-address-badge">Mặc định</span></c:if>
+                                <c:if test="${addr.isDefault}"><span class="fs-address-badge">Mặc định</span></c:if>
                             </div>
                             <p><c:out value="${addr.phone}"/><br/>
                                <c:out value="${addr.address}"/><c:if test="${not empty addr.province}">, <c:out value="${addr.province}"/></c:if></p>
                             <div class="fs-address-actions">
-                                <c:if test="${not addr.default}">
+                                <c:if test="${not addr.isDefault}">
                                     <form action="${ctx}/account" method="post" class="m-0">
                                         <input type="hidden" name="action" value="default-address"/>
                                         <input type="hidden" name="addressId" value="${addr.id}"/>
@@ -193,7 +193,7 @@
                                                value="<c:out value="${addr.province}"/>"/>
                                     </div>
                                     <label class="fs-check">
-                                        <input type="checkbox" name="isDefault" value="1" ${addr.default ? 'checked' : ''}/>
+                                        <input type="checkbox" name="isDefault" value="1" ${addr.isDefault ? 'checked' : ''}/>
                                         <span class="fs-check-box" aria-hidden="true"></span>
                                         <span>Đặt làm địa chỉ mặc định</span>
                                     </label>

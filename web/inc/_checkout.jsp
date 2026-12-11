@@ -21,12 +21,12 @@
                     <select class="form-select" id="savedAddress" data-address-picker>
                         <option value="">-- Nhập địa chỉ mới --</option>
                         <c:forEach items="${addresses}" var="addr">
-                            <option value="${addr.id}" ${addr.default ? 'selected' : ''}
+                            <option value="${addr.id}" ${addr.isDefault ? 'selected' : ''}
                                     data-receiver="<c:out value="${addr.receiver}"/>"
                                     data-phone="<c:out value="${addr.phone}"/>"
                                     data-address="<c:out value="${addr.address}"/>"
                                     data-province="<c:out value="${addr.province}"/>">
-                                <c:out value="${addr.receiver}"/> - <c:out value="${addr.address}"/><c:if test="${addr.default}"> (mặc định)</c:if>
+                                <c:out value="${addr.receiver}"/> - <c:out value="${addr.address}"/><c:if test="${addr.isDefault}"> (mặc định)</c:if>
                             </option>
                         </c:forEach>
                     </select>
