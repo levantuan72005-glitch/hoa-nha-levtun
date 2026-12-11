@@ -180,6 +180,16 @@ public class QrPaymentServlet extends HttpServlet {
         String proto = firstHeader(request, "X-Forwarded-Proto");
         if (proto == null) proto = request.getScheme();
         String host = firstHeader(request, "X-Forwarded-Host");
+        if (host != null) {
+            // Proxy (Render) có thể kèm cổng nội bộ (vd :10000) trong X-Forwarded-Host;
+            // điện thoại mở https://host:10000 sẽ lỗi "không thể kết nối bảo mật".
+            // Địa chỉ công khai luôn dùng cổng chuẩn nên bỏ cổng đi.
+            int colon = host.lastIndexOf(':');
+            if (colon > 0 && host.substring(colon + 1).matches("[0-9]+")) {
+                host = host.substring(0, colon);
+            }
+            if (host.endsWith(".onrender.com")) proto = "https";
+        }
         if (host == null) {
             host = request.getServerName();
             int port = request.getServerPort();
