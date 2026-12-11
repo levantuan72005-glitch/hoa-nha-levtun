@@ -193,8 +193,11 @@ public class QrPaymentServlet extends HttpServlet {
         if (host == null) {
             host = request.getServerName();
             int port = request.getServerPort();
-            boolean standard = ("https".equals(proto) && port == 443)
-                    || ("http".equals(proto) && port == 80);
+            // Sau proxy Render: proto là https nhưng cổng Tomcat thấy là 80.
+            // Ghi https://host:80 vào QR thì điện thoại lỗi kết nối bảo mật.
+            boolean standard = ("https".equals(proto) && (port == 443 || port == 80))
+                    || ("http".equals(proto) && (port == 80 || port == 443))
+                    || host.endsWith(".onrender.com");
             if (!standard && port > 0) host = host + ":" + port;
         }
         return proto + "://" + host;
