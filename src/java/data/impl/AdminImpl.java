@@ -34,14 +34,17 @@ public class AdminImpl implements AdminDao {
 
     @Override
     public double totalRevenue() {
-        return scalar("select coalesce(sum(total),0) from orders where status <> 'cancelled'");
+        // Doanh thu chỉ tính đơn đã thanh toán (QR đã bấm xác nhận / COD admin đã xác nhận thu tiền).
+        return scalar("select coalesce(sum(total),0) from orders "
+                + "where status <> 'cancelled' and payment_status = 'paid'");
     }
 
     @Override
     public List<RevenueBar> revenueLast7Days() {
         Map<LocalDate, Double> byDay = new HashMap<>();
         String sql = "select date(created_at) as day, coalesce(sum(total),0) as revenue from orders "
-                + "where status <> 'cancelled' and created_at >= curdate() - interval 6 day "
+                + "where status <> 'cancelled' and payment_status = 'paid' "
+                + "and created_at >= curdate() - interval 6 day "
                 + "group by date(created_at)";
         try (Connection con = MySQLDriver.getConnection();
              PreparedStatement st = con.prepareStatement(sql);

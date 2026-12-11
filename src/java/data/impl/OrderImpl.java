@@ -25,7 +25,10 @@ public class OrderImpl implements OrderDao {
     private static final Set<String> STATUSES = Set.of("new", "confirmed", "shipping", "done", "cancelled");
 
     private static final String SELECT_ORDER =
-            "select o.*, s.name as shipper_name, u.name as customer_name from orders o "
+            "select o.*, s.name as shipper_name, u.name as customer_name, "
+            + "(select group_concat(concat(name, ' x', quantity) separator ', ') "
+            + "from order_items where id_order = o.id) as product_summary "
+            + "from orders o "
             + "left join shippers s on s.id = o.id_shipper "
             + "left join users u on u.id = o.id_user ";
 
@@ -34,7 +37,8 @@ public class OrderImpl implements OrderDao {
                 rs.getString("address"), rs.getString("note"), rs.getDouble("total"), rs.getString("status"),
                 rs.getTimestamp("created_at"), rs.getString("email"), rs.getString("province"),
                 rs.getString("payment_method"), rs.getDouble("shipping_fee"),
-                rs.getInt("id_shipper"), rs.getString("shipper_name"), rs.getString("customer_name"));
+                rs.getInt("id_shipper"), rs.getString("shipper_name"), rs.getString("customer_name"),
+                rs.getString("payment_status"), rs.getTimestamp("paid_at"), rs.getString("product_summary"));
     }
 
     @Override
@@ -47,7 +51,10 @@ public class OrderImpl implements OrderDao {
     public int create(User user, List<CartItem> items, String email, String receiver, String phone,
                       String address, String province, String note, String paymentMethod, double shippingFee)
             throws OrderException {
-        String method = "VNPAY".equalsIgnoreCase(paymentMethod) ? "VNPAY" : "COD";
+        // QR (kể cả giá trị VNPAY cũ gửi lên) hoặc COD; đơn mới luôn ở trạng thái chưa thanh toán.
+        String method = paymentMethod != null
+                && (paymentMethod.equalsIgnoreCase("QR") || paymentMethod.equalsIgnoreCase("VNPAY"))
+                ? "QR" : "COD";
         double ship = Math.max(0, shippingFee);
         try (Connection con = MySQLDriver.getConnection()) {
             con.setAutoCommit(false);
@@ -63,7 +70,8 @@ public class OrderImpl implements OrderDao {
                 int orderId;
                 try (PreparedStatement st = con.prepareStatement(
                         "insert into orders(id_user, email, receiver, phone, address, province, note, "
-                                + "payment_method, shipping_fee, total) values(?,?,?,?,?,?,?,?,?,?)",
+                                + "payment_method, payment_status, shipping_fee, total) "
+                                + "values(?,?,?,?,?,?,?,?, 'unpaid', ?,?)",
                         Statement.RETURN_GENERATED_KEYS)) {
                     st.setInt(1, user.getId());
                     setNullable(st, 2, email);
@@ -270,6 +278,30 @@ public class OrderImpl implements OrderDao {
              PreparedStatement st = con.prepareStatement("update orders set id_shipper=? where id=?")) {
             if (shipperId > 0) st.setInt(1, shipperId); else st.setNull(1, Types.INTEGER);
             st.setInt(2, orderId);
+            return st.executeUpdate() > 0;
+        } catch (SQLException ex) {
+            System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            return false;
+        }
+    }
+
+    @Override
+    public boolean markPaidByCustomer(int orderId, int userId) {
+        return markPaid("update orders set payment_status='paid', paid_at=now() where id=? and id_user=? "
+                + "and payment_method in ('QR','VNPAY') and status <> 'cancelled' "
+                + "and payment_status <> 'paid'", orderId, userId);
+    }
+
+    @Override
+    public boolean confirmPaidByAdmin(int orderId) {
+        return markPaid("update orders set payment_status='paid', paid_at=now() where id=? "
+                + "and status <> 'cancelled' and payment_status <> 'paid'", orderId);
+    }
+
+    private boolean markPaid(String sql, int... params) {
+        try (Connection con = MySQLDriver.getConnection();
+             PreparedStatement st = con.prepareStatement(sql)) {
+            for (int i = 0; i < params.length; i++) st.setInt(i + 1, params[i]);
             return st.executeUpdate() > 0;
         } catch (SQLException ex) {
             System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);

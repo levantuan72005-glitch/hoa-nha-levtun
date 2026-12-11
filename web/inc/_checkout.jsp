@@ -80,11 +80,12 @@
                 </span>
             </label>
             <label class="fs-pay-option">
-                <input type="radio" name="paymentMethod" value="VNPAY"
-                       ${paymentMethod == 'VNPAY' ? 'checked' : ''}/>
+                <input type="radio" name="paymentMethod" value="QR"
+                       ${paymentMethod == 'QR' ? 'checked' : ''}/>
                 <span>
-                    <strong>Thanh toán qua VNPay (demo)</strong>
-                    <small>Bản demo cho đồ án: không chuyển tới cổng thanh toán thật, đơn hàng được ghi nhận ngay.</small>
+                    <strong>Thanh toán QR (demo)</strong>
+                    <small>Đặt hàng xong bạn sẽ thấy mã QR demo để quét, rồi bấm "Tôi đã thanh toán"
+                        để xác nhận. Bản demo cho đồ án: không thanh toán tiền thật.</small>
                 </span>
             </label>
         </div>

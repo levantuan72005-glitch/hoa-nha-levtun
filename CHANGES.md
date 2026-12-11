@@ -1,3 +1,49 @@
+## ChatBot theo từ khóa + gộp bản cập nhật (2026-12-11)
+
+- Nút nổi **ChatBot & shop** ở góc phải dưới có 2 tab: **ChatBot** và **Chat với shop**.
+  ChatBot là bot theo từ khóa có sẵn (không dùng AI/API key): trả lời giá, phí giao hàng,
+  thanh toán QR/COD, giờ mở cửa, đổi trả, cách đặt hàng; hiểu câu gõ không dấu
+  (ví dụ "hoa sinh nhat duoi 500k") và gợi ý tối đa 4 sản phẩm thật trong database kèm
+  ảnh, giá và link chi tiết theo dịp (sinh nhật, cưới, tặng mẹ...), loại hoa/màu và ngân sách.
+  Có nút gợi ý nhanh; câu bot không hiểu sẽ hướng khách sang tab Chat với shop.
+  Khách chưa đăng nhập dùng được ChatBot; chat trực tiếp với admin vẫn cần đăng nhập như cũ.
+- Bản patch này gộp cả chat khách <-> admin, ChatBot và thanh toán QR: chỉ cần chạy
+  **một** file `database/them-chatbot-qr.sql` cho database đang dùng (không cần chạy riêng
+  `them-chat.sql` nữa), giải nén đè patch, push GitHub và deploy lại Render.
+
+## Thanh toán QR demo + admin kiểm tra thanh toán (2026-12-11)
+
+- Trang thanh toán chọn **Thanh toán khi nhận hàng (COD)** hoặc **Thanh toán QR (demo)**
+  (thay cho VNPay demo cũ; đơn cũ ghi VNPAY tự hiển thị thành QR demo).
+- Đơn QR: đặt hàng xong chuyển tới trang `/payment/qr?orderId=...` hiện mã QR, mã đơn và số tiền,
+  kèm ghi chú demo không thanh toán tiền thật. Đơn **chỉ** được ghi nhận đã thanh toán khi khách
+  bấm nút **"Tôi đã thanh toán"** (không tự động theo thời gian). Chưa thanh toán thì thanh toán lại
+  được từ Đơn hàng của bạn / Tài khoản / Chi tiết đơn; đơn đã hủy không thanh toán được;
+  đơn đã thanh toán mở lại trang QR sẽ thấy trạng thái đã thanh toán kèm thời gian.
+- Đơn COD giữ trạng thái **Chưa thanh toán** cho tới khi admin xác nhận đã thu tiền.
+- Admin > Đơn hàng: thêm lọc **Tất cả thanh toán / Đã thanh toán / Chưa thanh toán** (kết hợp được với
+  tìm kiếm + lọc trạng thái + phân trang), cột tóm tắt sản phẩm, phương thức và nhãn Đã/Chưa thanh toán.
+  Chi tiết đơn có thông tin thanh toán, thời gian thanh toán và nút **"Xác nhận đã thu tiền"**
+  (có cả ở danh sách cho đơn chưa thanh toán, trừ đơn đã hủy). Doanh thu trên dashboard chỉ tính
+  đơn đã thanh toán và chưa hủy.
+- Database: bảng `orders` thêm `payment_status` (`unpaid`/`paid`, mặc định `unpaid`) và `paid_at`.
+  **Cách cập nhật database đang dùng:** chạy `database/them-chatbot-qr.sql` 1 lần (phpMyAdmin cho
+  MySQL ở máy; import lên TiDB cho bản online) — file này tạo bảng `chat_messages` nếu chưa có,
+  thêm 2 cột trên nếu chưa có và đổi VNPAY cũ thành QR; không mất dữ liệu, chạy lại không lỗi.
+  Cài mới hoàn toàn dùng `database/flowershop.sql` như cũ (đã có sẵn các cột/bảng).
+
+## Chat khách hàng <-> admin (2026-12-11)
+
+- Khách đã đăng nhập thấy nút **Chat với shop** ở góc phải dưới mọi trang bán hàng; chưa đăng nhập
+  bấm nút sẽ sang trang đăng nhập. Khung chat hiện lịch sử, gửi tin, tự tải tin mới mỗi 3 giây
+  và hiện số tin shop trả lời chưa đọc trên nút.
+- Admin có thêm mục **Tin nhắn** trong trang quản trị (`/admin/chat`): danh sách khách đã nhắn
+  (tên, email, tin cuối, thời gian, số chưa đọc), bấm vào khách để xem và trả lời; tin mới tự hiện
+  mỗi 3 giây, mở cuộc trò chuyện là đánh dấu đã đọc. Admin không thấy nút chat ở trang bán hàng.
+- Thêm bảng `chat_messages`. **Cách cập nhật database đang dùng:** chạy `database/them-chat.sql`
+  1 lần (phpMyAdmin cho MySQL ở máy; import lên TiDB cho bản online) — chỉ tạo thêm bảng, không mất
+  dữ liệu, chạy lại không lỗi. Cài mới hoàn toàn dùng `database/flowershop.sql` như cũ (đã có bảng).
+
 ## Bản Hoa nhà LevTun v6 (2026-12-11) — thêm 12 sản phẩm, tổng 36
 
 - Thêm 12 sản phẩm mới (id 25–36): sen hồng, hồng trắng, ly vàng, cẩm tú cầu tím, baby sắc màu,

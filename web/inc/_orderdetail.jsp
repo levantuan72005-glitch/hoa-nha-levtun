@@ -17,7 +17,15 @@
             <div><dt>Trạng thái</dt><dd><span class="fs-order-status"><c:out value="${order.statusText}"/></span></dd></div>
             <div>
                 <dt>Thanh toán</dt>
-                <dd>${order.paymentMethod == 'VNPAY' ? 'VNPay (demo)' : 'Thanh toán khi nhận hàng (COD)'}</dd>
+                <dd>${order.paymentMethodText}
+                    <span class="badge ${order.paid ? 'bg-success' : 'bg-warning text-dark'}">${order.paymentStatusText}</span>
+                    <c:if test="${order.paid && not empty order.paidAtText}">
+                        <br/><small>Thời gian thanh toán: ${order.paidAtText}</small>
+                    </c:if>
+                    <c:if test="${!order.paid && !order.qrPayment && order.status != 'cancelled'}">
+                        <br/><small>Bạn trả tiền mặt khi nhận hoa; shop sẽ xác nhận đã thu tiền sau khi giao.</small>
+                    </c:if>
+                </dd>
             </div>
             <div>
                 <dt>Người nhận</dt>
@@ -67,6 +75,11 @@
             </table>
         </div>
 
+        <c:if test="${order.qrPayable}">
+            <p>
+                <a class="fs-btn" href="${ctx}/payment/qr?orderId=${order.id}">Thanh toán QR ngay</a>
+            </p>
+        </c:if>
         <c:if test="${order.cancellable}">
             <form action="${ctx}/orders" method="post" class="m-0"
                   data-confirm="Hủy đơn hàng #${order.id}?">

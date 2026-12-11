@@ -11,10 +11,14 @@
         <span class="fs-transaction-icon" aria-hidden="true">&#10003;</span>
         <h1>Đặt hàng thành công</h1>
         <c:choose>
-            <c:when test="${method == 'VNPAY'}">
-                <p>Cảm ơn bạn đã đặt hoa tại Hoa nhà LevTun. Thanh toán VNPay ở bản demo này
-                   không chuyển tới cổng thanh toán thật; đơn hàng của bạn đã được ghi nhận
-                   và cửa hàng sẽ liên hệ xác nhận trước khi giao.</p>
+            <c:when test="${method == 'QR'}">
+                <p>Cảm ơn bạn đã đặt hoa tại Hoa nhà LevTun. Đơn hàng chọn thanh toán QR (demo):
+                   <c:choose>
+                       <c:when test="${order.paid}">đơn đã được ghi nhận đã thanh toán.</c:when>
+                       <c:otherwise>bấm nút "Thanh toán QR ngay" bên dưới để quét mã QR demo
+                           và xác nhận thanh toán.</c:otherwise>
+                   </c:choose>
+                   Cửa hàng sẽ liên hệ xác nhận trước khi giao.</p>
             </c:when>
             <c:otherwise>
                 <p>Cảm ơn bạn đã đặt hoa tại Hoa nhà LevTun. Bạn sẽ thanh toán khi nhận hàng (COD);
@@ -26,7 +30,15 @@
             <div><dt>Mã đơn hàng</dt><dd>#${order.id}</dd></div>
             <div>
                 <dt>Phương thức thanh toán</dt>
-                <dd>${method == 'VNPAY' ? 'VNPay (demo)' : 'Thanh toán khi nhận hàng (COD)'}</dd>
+                <dd>${order.paymentMethodText}</dd>
+            </div>
+            <div>
+                <dt>Tình trạng thanh toán</dt>
+                <dd><span class="badge ${order.paid ? 'bg-success' : 'bg-warning text-dark'}">${order.paymentStatusText}</span>
+                    <c:if test="${order.paid && not empty order.paidAtText}">
+                        <small>(${order.paidAtText})</small>
+                    </c:if>
+                </dd>
             </div>
             <c:if test="${not empty order.statusText}">
                 <div><dt>Trạng thái</dt><dd><c:out value="${order.statusText}"/></dd></div>
@@ -63,6 +75,9 @@
         </c:if>
 
         <div class="fs-transaction-actions">
+            <c:if test="${order.qrPayable}">
+                <a class="fs-btn" href="${ctx}/payment/qr?orderId=${order.id}">Thanh toán QR ngay</a>
+            </c:if>
             <a class="fs-btn" href="${ctx}/orders?id=${order.id}">Xem đơn hàng</a>
             <a class="fs-btn-outline" href="${ctx}/products">Tiếp tục mua sắm</a>
         </div>

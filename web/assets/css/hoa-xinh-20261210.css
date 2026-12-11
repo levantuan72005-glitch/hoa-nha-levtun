@@ -1945,3 +1945,174 @@ svg { max-width: 100%; }
     .fs-hero-dots { bottom: 24px; }
 }
 .fs-products-banner .fs-hero-slide img { min-height: 0; }
+
+/* ---------------- Chat với shop (khách hàng <-> admin) ---------------- */
+.fs-chat-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #1c1c1c;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+    cursor: pointer;
+}
+.fs-chat-btn:hover { background: #b76e79; color: #ffffff; }
+.fs-chat-btn svg {
+    width: 20px; height: 20px;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+.fs-chat-badge {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #d6336c;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+.fs-chat-panel {
+    position: fixed;
+    right: 20px;
+    bottom: 84px;
+    z-index: 1001;
+    display: flex;
+    flex-direction: column;
+    width: min(360px, calc(100vw - 32px));
+    height: min(480px, calc(100vh - 110px));
+    background: #ffffff;
+    border: 1px solid #eadfe2;
+    border-radius: 16px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, .22);
+    overflow: hidden;
+}
+.fs-chat-panel[hidden] { display: none; }
+.fs-chat-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #1c1c1c;
+    color: #ffffff;
+}
+.fs-chat-head strong { display: block; font-size: 15px; }
+.fs-chat-head span { display: block; margin-top: 2px; font-size: 12px; color: #d8d8d8; }
+.fs-chat-head button {
+    border: 0; background: transparent; color: #ffffff;
+    font-size: 24px; line-height: 1; cursor: pointer; padding: 0 2px;
+}
+.fs-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    background: #fdf8f9;
+}
+.fs-chat-hint {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #f6e8ec;
+    color: #6b4a52;
+    font-size: 13px;
+}
+.fs-chat-row { display: flex; margin-bottom: 8px; }
+.fs-chat-row.mine { justify-content: flex-end; }
+.fs-chat-bubble {
+    max-width: 82%;
+    padding: 8px 12px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.45;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+.fs-chat-row.theirs .fs-chat-bubble { background: #f1ecec; color: #1c1c1c; border-bottom-left-radius: 4px; }
+.fs-chat-row.mine .fs-chat-bubble { background: #b76e79; color: #ffffff; border-bottom-right-radius: 4px; }
+.fs-chat-time { display: block; margin-top: 3px; font-size: 11px; opacity: .72; }
+.fs-chat-form {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid #eadfe2;
+    background: #ffffff;
+}
+.fs-chat-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #ddd2d5;
+    border-radius: 999px;
+    font-size: 14px;
+    outline: none;
+}
+.fs-chat-form input:focus { border-color: #b76e79; }
+.fs-chat-form button {
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #1c1c1c;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.fs-chat-form button:hover { background: #b76e79; }
+@media (max-width: 640px) {
+    .fs-chat-btn { right: 14px; bottom: 14px; padding: 11px 15px; }
+    .fs-chat-panel { right: 14px; bottom: 74px; }
+}
+
+/* ---------------- ChatBot tabs, gợi ý sản phẩm, QR demo ---------------- */
+.fs-chat-pane { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.fs-chat-pane[hidden] { display: none; }
+.fs-chat-tabs { display: flex; border-bottom: 1px solid #eadfe2; background: #ffffff; }
+.fs-chat-tab {
+    flex: 1; padding: 11px 8px; border: 0; background: #faf3f5; color: #6b4a52;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.fs-chat-tab.active { background: #ffffff; color: #1c1c1c; box-shadow: inset 0 -3px 0 #b76e79; }
+.fs-bot-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: #ffffff; }
+.fs-bot-quick button {
+    padding: 6px 11px; border: 1px solid #e3cdd3; border-radius: 999px;
+    background: #fdf8f9; color: #8a4b58; font-size: 12.5px; cursor: pointer;
+}
+.fs-bot-quick button:hover { background: #f6e8ec; }
+.fs-bot-product {
+    display: flex; gap: 10px; align-items: center; margin: 0 0 8px; padding: 8px;
+    border: 1px solid #eadfe2; border-radius: 12px; background: #ffffff;
+    color: #1c1c1c; text-decoration: none;
+}
+.fs-bot-product:hover { border-color: #b76e79; color: #1c1c1c; }
+.fs-bot-product img { width: 54px; height: 64px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+.fs-bot-product-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fs-bot-product-info strong { font-size: 13.5px; line-height: 1.35; }
+.fs-bot-product-info span { color: #b76e79; font-weight: 700; font-size: 13.5px; }
+.fs-bot-product-info small { color: #8a8a8a; font-size: 12px; }
+.fs-chat-login { text-align: center; margin: 14px 0 4px; }
+.fs-pay-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 700; white-space: nowrap;
+}
+.fs-pay-badge.paid { background: #e2f4e5; color: #1e7b34; }
+.fs-pay-badge.unpaid { background: #fff3cd; color: #856404; }
+.fs-qr-card { max-width: 520px; margin: 0 auto; text-align: center; }
+.fs-qr-box {
+    display: inline-block; padding: 16px; margin: 14px 0; background: #ffffff;
+    border: 1px solid #eadfe2; border-radius: 16px;
+}
+.fs-qr-box svg { width: min(280px, 70vw); height: auto; display: block; }
+.fs-qr-amount { font-size: 26px; font-weight: 800; color: #b76e79; }
+.fs-qr-note { color: #856404; background: #fff8e1; border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+.fs-qr-paid { color: #1e7b34; font-size: 20px; font-weight: 800; }

@@ -37,7 +37,7 @@
                     <button type="submit">Đăng ký</button>
                 </form>
                 <div class="fs-payment-badges" aria-label="Phương thức thanh toán">
-                    <span>COD</span><span>VNPay</span><span>Visa</span><span>Mastercard</span>
+                    <span>COD</span><span>QR</span><span>Visa</span><span>Mastercard</span>
                 </div>
             </div>
 
@@ -69,6 +69,68 @@
     <span>Lên đầu trang</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
-<script src="${ctx}/assets/js/hoa-xinh-20261210.js?v=20261210-7"></script>
+<%-- ChatBot theo từ khóa (khách chưa đăng nhập cũng dùng được) + chat trực tiếp với shop
+     (cần đăng nhập). Admin không thấy nút này ở storefront. --%>
+<c:if test="${empty sessionScope.user or not sessionScope.user.admin}">
+    <button class="fs-chat-btn" type="button" id="fsChatBtn" aria-haspopup="dialog" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+        <span>ChatBot &amp; shop</span>
+        <span class="fs-chat-badge" id="fsChatBadge" hidden>0</span>
+    </button>
+    <section class="fs-chat-panel" id="fsChatPanel" role="dialog" aria-label="ChatBot và chat với Hoa nhà LevTun"
+             data-ctx="${ctx}" data-logged-in="${not empty sessionScope.user}" hidden>
+        <div class="fs-chat-head">
+            <div>
+                <strong>Hoa nhà LevTun</strong>
+                <span>ChatBot trả lời ngay &middot; Shop mở cửa 7:00 &ndash; 21:00</span>
+            </div>
+            <button type="button" id="fsChatClose" aria-label="Đóng khung chat">&times;</button>
+        </div>
+        <div class="fs-chat-tabs" role="tablist">
+            <button type="button" class="fs-chat-tab active" data-chat-tab="bot" role="tab">ChatBot</button>
+            <button type="button" class="fs-chat-tab" data-chat-tab="shop" role="tab">Chat với shop</button>
+        </div>
+        <div class="fs-chat-pane" data-chat-pane="bot">
+            <div class="fs-chat-messages" id="fsBotMessages">
+                <p class="fs-chat-hint">Chào bạn! Mình là ChatBot của Hoa nhà LevTun. Bạn cứ hỏi ví dụ:
+                    &ldquo;hoa sinh nhật dưới 500k&rdquo;, &ldquo;tư vấn hoa tặng mẹ&rdquo;,
+                    &ldquo;phí giao hàng&rdquo; hoặc &ldquo;thanh toán QR&rdquo;.</p>
+            </div>
+            <div class="fs-bot-quick">
+                <button type="button" data-bot-q="Hoa sinh nhật">Hoa sinh nhật</button>
+                <button type="button" data-bot-q="Hoa cưới">Hoa cưới</button>
+                <button type="button" data-bot-q="Hoa dưới 500 nghìn">Dưới 500 nghìn</button>
+                <button type="button" data-bot-q="Phí giao hàng bao nhiêu?">Phí giao hàng</button>
+                <button type="button" data-bot-q="Thanh toán QR thế nào?">Thanh toán QR</button>
+            </div>
+            <form class="fs-chat-form" id="fsBotForm">
+                <input type="text" id="fsBotInput" maxlength="500" autocomplete="off"
+                       placeholder="Hỏi ChatBot..." aria-label="Câu hỏi cho ChatBot"/>
+                <button type="submit">Gửi</button>
+            </form>
+        </div>
+        <div class="fs-chat-pane" data-chat-pane="shop" hidden>
+            <c:choose>
+                <c:when test="${empty sessionScope.user}">
+                    <div class="fs-chat-messages">
+                        <p class="fs-chat-hint">Để nhắn trực tiếp với shop (admin trả lời), bạn cần đăng nhập tài khoản khách hàng.</p>
+                        <p class="fs-chat-login"><a class="fs-btn" href="${ctx}/login">Đăng nhập để chat với shop</a></p>
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <div class="fs-chat-messages" id="fsChatMessages">
+                        <p class="fs-chat-hint">Chào bạn! Bạn cần shop tư vấn mẫu hoa nào, cứ nhắn tại đây nhé.</p>
+                    </div>
+                    <form class="fs-chat-form" id="fsChatForm">
+                        <input type="text" id="fsChatInput" maxlength="1000" autocomplete="off"
+                               placeholder="Nhập tin nhắn..." aria-label="Tin nhắn gửi shop"/>
+                        <button type="submit">Gửi</button>
+                    </form>
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </section>
+</c:if>
+<script src="${ctx}/assets/js/hoa-xinh-20261210.js?v=20261211-2"></script>
 </body>
 </html>

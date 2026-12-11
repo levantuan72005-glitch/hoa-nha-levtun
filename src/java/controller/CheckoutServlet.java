@@ -59,8 +59,9 @@ public class CheckoutServlet extends HttpServlet {
         String address = trim(request.getParameter("address"));
         String province = trim(request.getParameter("province"));
         String note = trim(request.getParameter("note"));
-        String paymentMethod = "VNPAY".equalsIgnoreCase(trim(request.getParameter("paymentMethod")))
-                ? "VNPAY" : "COD";
+        String rawMethod = trim(request.getParameter("paymentMethod"));
+        String paymentMethod = rawMethod.equalsIgnoreCase("QR") || rawMethod.equalsIgnoreCase("VNPAY")
+                ? "QR" : "COD";
 
         String error = null;
         if (!EMAIL.matcher(email).matches() || email.length() > 100) {
@@ -84,11 +85,17 @@ public class CheckoutServlet extends HttpServlet {
                 int orderId = Database.getOrderDao().create((User) session.getAttribute("user"), cart,
                         email, receiver, phone, address, province, note, paymentMethod, shippingFee);
                 cart.clear();
-                session.setAttribute("flash", "Đặt hàng thành công! Mã đơn hàng của bạn là #" + orderId
-                        + ". Shop sẽ liên hệ xác nhận sớm nhất.");
                 session.setAttribute("flashType", "success");
-                response.sendRedirect(request.getContextPath()
-                        + "/transaction-result?id=" + orderId + "&method=" + paymentMethod);
+                if ("QR".equals(paymentMethod)) {
+                    session.setAttribute("flash", "Đặt hàng thành công! Mã đơn hàng của bạn là #" + orderId
+                            + ". Quét mã QR demo rồi bấm \"Tôi đã thanh toán\" để hoàn tất thanh toán.");
+                    response.sendRedirect(request.getContextPath() + "/payment/qr?orderId=" + orderId);
+                } else {
+                    session.setAttribute("flash", "Đặt hàng thành công! Mã đơn hàng của bạn là #" + orderId
+                            + ". Shop sẽ liên hệ xác nhận sớm nhất.");
+                    response.sendRedirect(request.getContextPath()
+                            + "/transaction-result?id=" + orderId + "&method=" + paymentMethod);
+                }
                 return;
             } catch (OrderException ex) {
                 error = ex.getMessage();

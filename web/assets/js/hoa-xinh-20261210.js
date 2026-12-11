@@ -406,6 +406,189 @@
         });
     }
 
+
+    /* ---------------- ChatBot từ khóa + chat với shop ---------------- */
+    function initChat() {
+        var btn = qs('#fsChatBtn');
+        var panel = qs('#fsChatPanel');
+        if (!btn || !panel) { return; }
+        var ctx = panel.getAttribute('data-ctx') || '';
+        var loggedIn = panel.getAttribute('data-logged-in') === 'true';
+        var badge = qs('#fsChatBadge');
+        var open = false;
+        var activeTab = 'bot';
+
+        /* ----- chuyển tab ChatBot / Chat với shop ----- */
+        function setTab(name) {
+            activeTab = name;
+            qsa('[data-chat-tab]', panel).forEach(function (tab) {
+                tab.classList.toggle('active', tab.getAttribute('data-chat-tab') === name);
+            });
+            qsa('[data-chat-pane]', panel).forEach(function (pane) {
+                pane.hidden = pane.getAttribute('data-chat-pane') !== name;
+            });
+            if (name === 'shop' && loggedIn) { loadLive(); }
+            var input = qs(name === 'bot' ? '#fsBotInput' : '#fsChatInput', panel);
+            if (open && input) { window.setTimeout(function () { input.focus(); }, 60); }
+        }
+        qsa('[data-chat-tab]', panel).forEach(function (tab) {
+            tab.addEventListener('click', function () { setTab(tab.getAttribute('data-chat-tab')); });
+        });
+        function setOpen(value) {
+            open = value;
+            panel.hidden = !open;
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) {
+                if (activeTab === 'shop') { showUnread(0); }
+                setTab(activeTab);
+            }
+        }
+        btn.addEventListener('click', function () { setOpen(!open); });
+        qs('#fsChatClose', panel).addEventListener('click', function () { setOpen(false); });
+
+        /* ----- ChatBot theo từ khóa ----- */
+        var botBox = qs('#fsBotMessages', panel);
+        var botForm = qs('#fsBotForm', panel);
+        var botInput = qs('#fsBotInput', panel);
+        function botRow(mine, text) {
+            var row = document.createElement('div');
+            row.className = 'fs-chat-row ' + (mine ? 'mine' : 'theirs');
+            var bubble = document.createElement('div');
+            bubble.className = 'fs-chat-bubble';
+            var span = document.createElement('span');
+            span.textContent = text;
+            bubble.appendChild(span);
+            row.appendChild(bubble);
+            botBox.appendChild(row);
+            botBox.scrollTop = botBox.scrollHeight;
+            return row;
+        }
+        function botProducts(products) {
+            (products || []).forEach(function (prod) {
+                var card = document.createElement('a');
+                card.className = 'fs-bot-product';
+                card.href = prod.url || '#';
+                var img = document.createElement('img');
+                img.src = prod.image || '';
+                img.alt = '';
+                img.onerror = function () { img.onerror = null; img.src = ctx + '/assets/images/no-image.png'; };
+                var info = document.createElement('span');
+                info.className = 'fs-bot-product-info';
+                var name = document.createElement('strong');
+                name.textContent = prod.name || '';
+                var price = document.createElement('span');
+                price.textContent = prod.priceText || '';
+                var view = document.createElement('small');
+                view.textContent = 'Xem chi tiết ›';
+                info.appendChild(name);
+                info.appendChild(price);
+                info.appendChild(view);
+                card.appendChild(img);
+                card.appendChild(info);
+                botBox.appendChild(card);
+            });
+            botBox.scrollTop = botBox.scrollHeight;
+        }
+        function askBot(question) {
+            var q = (question || '').trim();
+            if (!q) { return; }
+            botRow(true, q);
+            var body = new URLSearchParams();
+            body.set('message', q);
+            fetch(ctx + '/chatbot', { method: 'POST', body: body, headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data && data.ok) {
+                        botRow(false, data.reply || '');
+                        botProducts(data.products);
+                    } else {
+                        botRow(false, 'Xin lỗi, ChatBot đang bận. Bạn thử lại sau hoặc chuyển sang tab Chat với shop nhé.');
+                    }
+                })
+                .catch(function () {
+                    botRow(false, 'Xin lỗi, ChatBot đang bận. Bạn thử lại sau hoặc chuyển sang tab Chat với shop nhé.');
+                });
+        }
+        if (botForm) {
+            botForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                var q = botInput.value;
+                botInput.value = '';
+                askBot(q);
+            });
+        }
+        qsa('[data-bot-q]', panel).forEach(function (quick) {
+            quick.addEventListener('click', function () { askBot(quick.getAttribute('data-bot-q')); });
+        });
+
+        /* ----- Chat trực tiếp với shop (khách đã đăng nhập) ----- */
+        var box = qs('#fsChatMessages', panel);
+        var form = qs('#fsChatForm', panel);
+        var input = qs('#fsChatInput', panel);
+        var lastId = 0;
+        var loading = false;
+        function scrollBottom() { if (box) { box.scrollTop = box.scrollHeight; } }
+        function render(messages) {
+            (messages || []).forEach(function (m) {
+                if (m.id <= lastId) { return; }
+                lastId = m.id;
+                var row = document.createElement('div');
+                row.className = 'fs-chat-row ' + (m.mine ? 'mine' : 'theirs');
+                var bubble = document.createElement('div');
+                bubble.className = 'fs-chat-bubble';
+                var text = document.createElement('span');
+                text.textContent = m.message;
+                var time = document.createElement('span');
+                time.className = 'fs-chat-time';
+                time.textContent = m.time || '';
+                bubble.appendChild(text);
+                bubble.appendChild(time);
+                row.appendChild(bubble);
+                box.appendChild(row);
+            });
+            if (open && activeTab === 'shop') { scrollBottom(); }
+        }
+        function showUnread(unread) {
+            if (!badge) { return; }
+            var n = (open && activeTab === 'shop') ? 0 : (unread || 0);
+            badge.textContent = n > 99 ? '99+' : String(n);
+            badge.hidden = n <= 0;
+        }
+        function loadLive() {
+            if (!loggedIn || !box || loading) { return; }
+            loading = true;
+            var mark = open && activeTab === 'shop';
+            var url = ctx + '/chat?after=' + lastId + (mark ? '&markRead=1' : '');
+            fetch(url, { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data && data.ok) { render(data.messages); showUnread(data.unread); }
+                })
+                .catch(function () { })
+                .then(function () { loading = false; });
+        }
+        if (form) {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                var message = input.value.trim();
+                if (!message) { return; }
+                input.value = '';
+                var body = new URLSearchParams();
+                body.set('message', message);
+                body.set('after', String(lastId));
+                fetch(ctx + '/chat', { method: 'POST', body: body })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data && data.ok) { render(data.messages); showUnread(0); }
+                        else { input.value = message; }
+                    })
+                    .catch(function () { input.value = message; });
+            });
+            loadLive();
+            window.setInterval(loadLive, 3000);
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initToast();
         initSearch();
@@ -418,5 +601,6 @@
         initCheckout();
         initBackTop();
         initConfirm();
+        initChat();
     });
 })();

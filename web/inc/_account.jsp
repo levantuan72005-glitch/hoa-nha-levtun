@@ -79,10 +79,16 @@
                                                     <c:out value="${o.receiver}"/>
                                                     <c:if test="${not empty o.phone}"><br/><small><c:out value="${o.phone}"/></small></c:if>
                                                 </td>
-                                                <td><c:out value="${empty o.paymentMethod ? 'COD' : o.paymentMethod}"/></td>
+                                                <td>
+                                                    <c:out value="${o.qrPayment ? 'QR (demo)' : 'COD'}"/>
+                                                    <br/><span class="badge ${o.paid ? 'bg-success' : 'bg-warning text-dark'}">${o.paymentStatusText}</span>
+                                                </td>
                                                 <td class="fs-orders-total">${o.totalText}</td>
                                                 <td><span class="fs-order-status"><c:out value="${o.statusText}"/></span></td>
                                                 <td class="text-end fs-orders-actions">
+                                                    <c:if test="${o.qrPayable}">
+                                                        <a class="fs-btn fs-btn-small" href="${ctx}/payment/qr?orderId=${o.id}">Thanh toán QR</a>
+                                                    </c:if>
                                                     <a class="fs-btn-outline fs-btn-small" href="${ctx}/orders?id=${o.id}">Chi tiết</a>
                                                     <c:if test="${o.cancellable}">
                                                         <form action="${ctx}/orders" method="post" class="d-inline m-0"

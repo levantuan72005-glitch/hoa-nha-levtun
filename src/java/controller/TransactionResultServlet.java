@@ -10,7 +10,7 @@ import java.io.IOException;
 import model.Order;
 import model.User;
 
-/** Kết quả đặt hàng: /transaction-result?id=...&method=COD|VNPAY. Cần đăng nhập (AuthFilter). */
+/** Kết quả đặt hàng: /transaction-result?id=...&method=COD|QR. Cần đăng nhập (AuthFilter). */
 @WebServlet(name = "TransactionResultServlet", urlPatterns = {"/transaction-result"})
 public class TransactionResultServlet extends HttpServlet {
 
@@ -30,7 +30,9 @@ public class TransactionResultServlet extends HttpServlet {
         if (method == null || method.isBlank()) method = order.getPaymentMethod();
         request.setAttribute("order", order);
         request.setAttribute("items", Database.getOrderDao().findItems(id));
-        request.setAttribute("paymentMethod", "VNPAY".equalsIgnoreCase(method) ? "VNPAY" : "COD");
+        // Giá trị VNPAY cũ hiển thị như thanh toán QR demo.
+        request.setAttribute("paymentMethod",
+                method.equalsIgnoreCase("QR") || method.equalsIgnoreCase("VNPAY") ? "QR" : "COD");
         request.setAttribute("title", "Kết quả đặt hàng");
         request.getRequestDispatcher("/views/transactionresult.jsp").forward(request, response);
     }

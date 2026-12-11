@@ -15,6 +15,13 @@
         <div><dt>Địa chỉ giao</dt><dd><c:out value="${order.address}"/><c:if test="${not empty order.province}">, <c:out value="${order.province}"/></c:if></dd></div>
         <div><dt>Ghi chú</dt><dd><c:out value="${empty order.note ? '—' : order.note}"/></dd></div>
         <div><dt>Phương thức thanh toán</dt><dd>${order.paymentMethodText}</dd></div>
+        <div><dt>Tình trạng thanh toán</dt>
+            <dd><span class="admin-badge ${order.paid ? '' : 'admin-badge-warn'}">${order.paymentStatusText}</span>
+                <c:if test="${order.paid && not empty order.paidAtText}">
+                    <span class="text-muted small">lúc ${order.paidAtText}</span>
+                </c:if>
+            </dd>
+        </div>
         <div><dt>Ngày đặt</dt><dd>${order.createdAt}</dd></div>
         <div><dt>Shipper</dt><dd><c:out value="${empty order.shipperName ? 'Chưa gán' : order.shipperName}"/></dd></div>
     </dl>
@@ -43,6 +50,24 @@
             </tfoot>
         </table>
     </div>
+
+    <c:choose>
+        <c:when test="${!order.paid && order.status != 'cancelled'}">
+            <form class="admin-form mt-4" method="post" action="${ctx}/admin/orders"
+                  onsubmit="return confirm('Xác nhận đã thu tiền cho đơn #${order.id}?');">
+                <input type="hidden" name="action" value="confirm-payment"/>
+                <input type="hidden" name="id" value="${order.id}"/>
+                <input type="hidden" name="back" value="detail"/>
+                <p class="text-muted">Đơn này chưa thanh toán
+                    (${order.qrPayment ? 'khách chưa bấm xác nhận ở trang QR demo' : 'COD — xác nhận sau khi đã thu tiền mặt khi giao hàng'}).
+                    Bấm nút dưới đây khi shop đã kiểm tra/nhận được tiền.</p>
+                <button class="admin-btn" type="submit">Xác nhận đã thu tiền</button>
+            </form>
+        </c:when>
+        <c:when test="${!order.paid}">
+            <p class="text-muted mt-4">Đơn đã hủy nên không xác nhận thanh toán được.</p>
+        </c:when>
+    </c:choose>
 
     <div class="row mt-4">
         <div class="col-md-6">

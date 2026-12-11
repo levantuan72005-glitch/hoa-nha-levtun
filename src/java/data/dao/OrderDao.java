@@ -39,4 +39,16 @@ public interface OrderDao {
 
     /** Admin gán shipper giao đơn (shipperId = 0 để bỏ gán). */
     boolean assignShipper(int orderId, int shipperId);
+
+    /**
+     * Khách bấm "Tôi đã thanh toán" ở trang QR demo: ghi nhận đã thanh toán cho đơn QR
+     * của chính khách đó, khi đơn chưa hủy và chưa thanh toán. Trả về true nếu vừa cập nhật.
+     */
+    boolean markPaidByCustomer(int orderId, int userId);
+
+    /**
+     * Admin xác nhận đã thu tiền (đơn COD khi giao xong, hoặc kiểm tra đơn QR):
+     * ghi nhận đã thanh toán khi đơn chưa hủy và chưa thanh toán. Trả về true nếu vừa cập nhật.
+     */
+    boolean confirmPaidByAdmin(int orderId);
 }

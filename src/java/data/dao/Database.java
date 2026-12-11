@@ -3,6 +3,7 @@ package data.dao;
 import data.impl.AddressImpl;
 import data.impl.AdminImpl;
 import data.impl.CategoryImpl;
+import data.impl.ChatImpl;
 import data.impl.ContentImpl;
 import data.impl.OrderImpl;
 import data.impl.ProductImpl;
@@ -24,4 +25,5 @@ public class Database {
     public static SupplierDao getSupplierDao() { return new SupplierImpl(); }
     public static ShipperDao getShipperDao() { return new ShipperImpl(); }
     public static AdminDao getAdminDao() { return new AdminImpl(); }
+    public static ChatDao getChatDao() { return new ChatImpl(); }
 }

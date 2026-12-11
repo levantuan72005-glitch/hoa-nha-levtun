@@ -6,6 +6,7 @@ CREATE DATABASE IF NOT EXISTS flowershop CHARACTER SET utf8mb4 COLLATE utf8mb4_u
 USE flowershop;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS chat_messages;
 DROP TABLE IF EXISTS addresses;
 DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS product_variants;
@@ -110,7 +111,9 @@ CREATE TABLE orders (
     address        VARCHAR(255)  NOT NULL,
     province       VARCHAR(100)  NULL,
     note           VARCHAR(255)  NULL,
-    payment_method VARCHAR(20)   NOT NULL DEFAULT 'COD', -- COD hoặc VNPAY
+    payment_method VARCHAR(20)   NOT NULL DEFAULT 'COD', -- 'QR' = thanh toán QR demo, 'COD' = trả khi nhận hàng
+    payment_status VARCHAR(20)   NOT NULL DEFAULT 'unpaid', -- 'unpaid' = chưa thanh toán, 'paid' = đã thanh toán
+    paid_at        TIMESTAMP     NULL,                      -- thời điểm ghi nhận đã thanh toán
     shipping_fee   DECIMAL(12,0) NOT NULL DEFAULT 0,
     total          DECIMAL(14,0) NOT NULL,               -- đã gồm phí vận chuyển
     status         VARCHAR(20)   NOT NULL DEFAULT 'new',
@@ -171,6 +174,20 @@ CREATE TABLE newsletter_subscribers (
     id         INT AUTO_INCREMENT PRIMARY KEY,
     email      VARCHAR(100) NOT NULL UNIQUE,
     created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- Chat hỗ trợ trực tiếp giữa khách hàng đã đăng ký và admin.
+-- customer_id = khách chủ cuộc trò chuyện; sender_id = người gửi (khách hoặc admin).
+CREATE TABLE chat_messages (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT       NOT NULL,
+    sender_id   INT       NOT NULL,
+    message     TEXT      NOT NULL,
+    is_read     TINYINT   NOT NULL DEFAULT 0,     -- 0 = chưa đọc, 1 = đã đọc
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_chat_customer (customer_id, id),
+    FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (sender_id)   REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------- dữ liệu mẫu

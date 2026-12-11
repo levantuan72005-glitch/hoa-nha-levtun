@@ -18,7 +18,7 @@ import model.User;
 /**
  * - Đặt UTF-8 cho mọi request (để đọc tiếng Việt từ form).
  * - Gắn số lượng giỏ hàng ("cartCount") và danh sách danh mục ("lstCategory") vào request cho thanh menu.
- * - /cart, /checkout, /orders, /profile, /account, /transaction-result yêu cầu đăng nhập.
+ * - /cart, /checkout, /orders, /profile, /account, /transaction-result, /payment/qr yêu cầu đăng nhập.
  * - /addproduct và mọi route /admin/* chỉ dành cho admin.
  * Trang chủ, sản phẩm, tìm kiếm, bài viết, giới thiệu/liên hệ/chính sách,
  * chi tiết sản phẩm và yêu thích ai cũng xem được.
@@ -27,18 +27,18 @@ import model.User;
         urlPatterns = {"/home", "/products", "/search", "/blogs", "/blog", "/about", "/contact", "/policy",
                        "/forgot-password", "/newsletter", "/product", "/cart", "/checkout", "/addproduct",
                        "/login", "/register", "/logout", "/orders", "/profile", "/wishlist",
-                       "/account", "/transaction-result",
+                       "/account", "/transaction-result", "/payment/qr",
                        "/admin", "/admin/products", "/admin/categories", "/admin/sliders",
-                       "/admin/suppliers", "/admin/shippers", "/admin/customers", "/admin/orders"})
+                       "/admin/suppliers", "/admin/shippers", "/admin/customers", "/admin/orders", "/admin/chat"})
 public class AuthFilter implements Filter {
 
     private static final Set<String> NEED_LOGIN = Set.of("/cart", "/checkout", "/addproduct", "/orders", "/profile",
-            "/account", "/transaction-result",
+            "/account", "/transaction-result", "/payment/qr",
             "/admin", "/admin/products", "/admin/categories", "/admin/sliders",
-            "/admin/suppliers", "/admin/shippers", "/admin/customers", "/admin/orders");
+            "/admin/suppliers", "/admin/shippers", "/admin/customers", "/admin/orders", "/admin/chat");
     private static final Set<String> ADMIN_ONLY = Set.of("/addproduct",
             "/admin", "/admin/products", "/admin/categories", "/admin/sliders",
-            "/admin/suppliers", "/admin/shippers", "/admin/customers", "/admin/orders");
+            "/admin/suppliers", "/admin/shippers", "/admin/customers", "/admin/orders", "/admin/chat");
 
     @Override
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)

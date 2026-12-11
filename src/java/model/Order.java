@@ -2,6 +2,7 @@ package model;
 
 import data.utils.API;
 import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 
 /** Một đơn hàng của khách (bảng orders). total đã gồm phí vận chuyển. */
 public class Order {
@@ -21,11 +22,15 @@ public class Order {
     private final int shipperId;       // 0 = chưa gán shipper
     private final String shipperName;
     private final String customerName; // tên tài khoản đặt hàng (trang quản trị)
+    private final String paymentStatus; // 'unpaid' = chưa thanh toán, 'paid' = đã thanh toán
+    private final Timestamp paidAt;     // thời điểm ghi nhận đã thanh toán (null nếu chưa)
+    private final String productSummary; // tóm tắt sản phẩm, ví dụ "Bó hồng x2, Giỏ lan x1"
 
     public Order(int id, int idUser, String receiver, String phone, String address, String note,
                  double total, String status, Timestamp createdAt,
                  String email, String province, String paymentMethod, double shippingFee,
-                 int shipperId, String shipperName, String customerName) {
+                 int shipperId, String shipperName, String customerName,
+                 String paymentStatus, Timestamp paidAt, String productSummary) {
         this.id = id;
         this.idUser = idUser;
         this.receiver = receiver;
@@ -37,11 +42,26 @@ public class Order {
         this.createdAt = createdAt;
         this.email = email == null ? "" : email;
         this.province = province == null ? "" : province;
-        this.paymentMethod = paymentMethod == null || paymentMethod.isBlank() ? "COD" : paymentMethod;
+        // Chuẩn hóa phương thức: QR (giá trị VNPAY cũ cũng coi là QR demo), còn lại là COD.
+        this.paymentMethod = paymentMethod != null
+                && (paymentMethod.equalsIgnoreCase("QR") || paymentMethod.equalsIgnoreCase("VNPAY"))
+                ? "QR" : "COD";
         this.shippingFee = shippingFee;
         this.shipperId = shipperId;
         this.shipperName = shipperName == null ? "" : shipperName;
         this.customerName = customerName == null ? "" : customerName;
+        this.paymentStatus = "paid".equalsIgnoreCase(paymentStatus) ? "paid" : "unpaid";
+        this.paidAt = paidAt;
+        this.productSummary = productSummary == null ? "" : productSummary;
+    }
+
+    public Order(int id, int idUser, String receiver, String phone, String address, String note,
+                 double total, String status, Timestamp createdAt,
+                 String email, String province, String paymentMethod, double shippingFee,
+                 int shipperId, String shipperName, String customerName) {
+        this(id, idUser, receiver, phone, address, note, total, status, createdAt,
+                email, province, paymentMethod, shippingFee, shipperId, shipperName, customerName,
+                "unpaid", null, "");
     }
 
     public Order(int id, int idUser, String receiver, String phone, String address, String note,
@@ -66,13 +86,25 @@ public class Order {
     public int getShipperId() { return shipperId; }
     public String getShipperName() { return shipperName; }
     public String getCustomerName() { return customerName; }
+    public String getPaymentStatus() { return paymentStatus; }
+    public Timestamp getPaidAt() { return paidAt; }
+    public String getProductSummary() { return productSummary; }
+
+    public boolean isPaid() { return "paid".equals(paymentStatus); }
+    public boolean isQrPayment() { return "QR".equals(paymentMethod); }
+    /** Khách còn bấm thanh toán QR được: đơn QR, chưa trả, chưa bị hủy. */
+    public boolean isQrPayable() { return isQrPayment() && !isPaid() && !"cancelled".equals(status); }
+    public String getPaymentStatusText() { return isPaid() ? "Đã thanh toán" : "Chưa thanh toán"; }
+    public String getPaidAtText() {
+        return paidAt == null ? "" : new SimpleDateFormat("dd/MM/yyyy HH:mm").format(paidAt);
+    }
 
     public double getSubTotal() { return Math.max(0, total - shippingFee); }
     public String getTotalText() { return API.vnd(total); }
     public String getSubTotalText() { return API.vnd(getSubTotal()); }
     public String getShippingFeeText() { return shippingFee <= 0 ? "Miễn phí" : API.vnd(shippingFee); }
     public String getPaymentMethodText() {
-        return "VNPAY".equalsIgnoreCase(paymentMethod) ? "VNPAY" : "Thanh toán khi nhận hàng (COD)";
+        return isQrPayment() ? "Thanh toán QR (demo)" : "Thanh toán khi nhận hàng (COD)";
     }
 
     /** Nhãn trạng thái tiếng Việt để hiển thị. */

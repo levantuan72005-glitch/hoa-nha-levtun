@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="${ctx}/assets/favicon.svg">
     <link rel="stylesheet" href="${ctx}/assets/css/bootstrap.min.css?v=20261210-3"/>
-    <link rel="stylesheet" href="${ctx}/assets/css/admin-hoa-20261210.css?v=20261210-3"/>
+    <link rel="stylesheet" href="${ctx}/assets/css/admin-hoa-20261210.css?v=20261211-2"/>
 </head>
 <body class="admin-body">
 
@@ -38,6 +38,8 @@
             <span class="admin-menu-icon">&#9786;</span><span class="admin-menu-name">Khách hàng</span></a></li>
         <li><a href="${ctx}/admin/orders" class="${activeMenu == 'orders' ? 'active' : ''}">
             <span class="admin-menu-icon">&#9998;</span><span class="admin-menu-name">Đơn hàng</span></a></li>
+        <li><a href="${ctx}/admin/chat" class="${activeMenu == 'chat' ? 'active' : ''}">
+            <span class="admin-menu-icon">&#9993;</span><span class="admin-menu-name">Tin nhắn</span></a></li>
         <li class="admin-menu-sep"></li>
         <li><a href="${ctx}/home">
             <span class="admin-menu-icon">&#8962;</span><span class="admin-menu-name">Xem website</span></a></li>
