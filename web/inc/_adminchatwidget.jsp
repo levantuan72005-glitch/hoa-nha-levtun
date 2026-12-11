@@ -31,4 +31,4 @@
         </form>
     </div>
 </section>
-<script src="${pageContext.request.contextPath}/assets/js/admin-chat-widget.js?v=20261211-3"></script>
+<script src="${pageContext.request.contextPath}/assets/js/admin-chat-widget.js?v=20261211-4"></script>

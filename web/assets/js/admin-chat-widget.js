@@ -111,7 +111,8 @@
 
     function renderMessages(messages) {
         (messages || []).forEach(function (m) {
-            if (m.id > lastId) lastId = m.id;
+            if (m.id <= lastId) return; // chống trùng khi poll và gửi tin cùng trả về một tin
+            lastId = m.id;
             var row = document.createElement('div');
             row.className = 'fs-adminchat-row' + (m.mine ? ' mine' : '');
             var bubble = document.createElement('div');
