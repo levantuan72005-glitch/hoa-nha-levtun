@@ -24,15 +24,17 @@
             </c:when>
             <c:otherwise>
                 <h1>Thanh toán QR (demo)</h1>
-                <p>Quét mã QR bên dưới bằng ứng dụng ngân hàng/ví điện tử (demo),
-                    kiểm tra đúng mã đơn và số tiền, rồi bấm <strong>"Tôi đã thanh toán"</strong>.
-                    Đây là bản demo cho đồ án: <strong>không thanh toán tiền thật</strong>,
-                    và đơn chỉ được ghi nhận đã thanh toán khi bạn bấm nút xác nhận.</p>
+                <p>Quét mã QR bên dưới bằng điện thoại để mở trang xác nhận thanh toán
+                    của đúng đơn này, kiểm tra mã đơn và số tiền rồi bấm
+                    <strong>"Xác nhận thanh toán"</strong> trên điện thoại.
+                    Đây là bản demo cho đồ án: <strong>không trừ tiền thật</strong>.
+                    Xác nhận xong, trang này sẽ tự chuyển sang thành công.</p>
 
                 <div id="qrBox" data-payload="<c:out value="${qrPayload}"/>"
                      style="width:260px;max-width:80vw;margin:0 auto 12px;background:#fff;padding:8px;border:1px solid #eee;border-radius:12px;"
                      role="img" aria-label="Mã QR thanh toán demo cho đơn #${order.id}"></div>
-                <p><small><c:out value="${qrPayload}"/></small></p>
+                <p><small>Quét mã bằng điện thoại để xác nhận thanh toán
+                    (demo, không trừ tiền thật). Không quét được thì bấm nút bên dưới.</small></p>
 
                 <form action="${ctx}/payment/qr" method="post" class="m-0">
                     <input type="hidden" name="orderId" value="${order.id}"/>
@@ -88,22 +90,39 @@
     </div>
 </section>
 <c:if test="${order.qrPayable}">
-    <script src="${ctx}/assets/js/qrcode-generator.js?v=20261211-2"></script>
+    <script src="${ctx}/assets/js/qrcode-generator.js?v=20261211-3"></script>
     <script>
         (function () {
             var box = document.getElementById('qrBox');
-            if (!box || typeof qrcode === 'undefined') return;
-            var payload = box.dataset.payload || box.getAttribute('data-payload') || '';
-            var qr = qrcode(0, 'M'); // 0 = tự chọn phiên bản theo độ dài nội dung
-            qr.addData(payload);
-            qr.make();
-            box.innerHTML = qr.createSvgTag(6, 12);
-            var svg = box.querySelector('svg');
-            if (svg) {
-                svg.style.width = '100%';
-                svg.style.height = 'auto';
-                svg.style.display = 'block';
+            if (box && typeof qrcode !== 'undefined') {
+                var payload = box.dataset.payload || box.getAttribute('data-payload') || '';
+                var qr = qrcode(0, 'M'); // 0 = tự chọn phiên bản theo độ dài nội dung
+                qr.addData(payload);
+                qr.make();
+                box.innerHTML = qr.createSvgTag(6, 12);
+                var svg = box.querySelector('svg');
+                if (svg) {
+                    svg.style.width = '100%';
+                    svg.style.height = 'auto';
+                    svg.style.display = 'block';
+                }
             }
+            // Tự kiểm tra trạng thái: điện thoại xác nhận xong thì trang này tự chuyển thành công.
+            var statusUrl = '${ctx}/payment/qr/status?orderId=${order.id}';
+            var timer = window.setInterval(function () {
+                fetch(statusUrl, { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data && data.paid) {
+                            window.clearInterval(timer);
+                            window.location.href = '${ctx}/transaction-result?id=${order.id}&method=QR';
+                        } else if (data && data.cancelled) {
+                            window.clearInterval(timer);
+                            window.location.reload();
+                        }
+                    })
+                    .catch(function () { /* lần kiểm tra sau thử lại */ });
+            }, 3000);
         })();
     </script>
 </c:if>

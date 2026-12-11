@@ -114,6 +114,7 @@ CREATE TABLE orders (
     payment_method VARCHAR(20)   NOT NULL DEFAULT 'COD', -- 'QR' = thanh toán QR demo, 'COD' = trả khi nhận hàng
     payment_status VARCHAR(20)   NOT NULL DEFAULT 'unpaid', -- 'unpaid' = chưa thanh toán, 'paid' = đã thanh toán
     paid_at        TIMESTAMP     NULL,                      -- thời điểm ghi nhận đã thanh toán
+    payment_token  VARCHAR(64)   NULL,                      -- mã bí mật riêng của đơn QR để điện thoại quét xác nhận
     shipping_fee   DECIMAL(12,0) NOT NULL DEFAULT 0,
     total          DECIMAL(14,0) NOT NULL,               -- đã gồm phí vận chuyển
     status         VARCHAR(20)   NOT NULL DEFAULT 'new',

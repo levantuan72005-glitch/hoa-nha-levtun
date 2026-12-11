@@ -17,10 +17,12 @@ import model.User;
  * Chat phía admin:
  * GET  /admin/chat?customerId=            -> trang Tin nhắn (danh sách khách + cuộc trò chuyện).
  * GET  /admin/chat/messages?customerId=&amp;after= -> JSON tin mới (polling).
+ * GET  /admin/chat/conversations         -> JSON danh sách khách + số chưa đọc (khung chat nổi).
  * POST /admin/chat/messages               -> admin trả lời khách.
  * Trang /admin/chat được AuthFilter bảo vệ (chỉ admin); endpoint JSON tự kiểm tra session.
  */
-@WebServlet(name = "AdminChatServlet", urlPatterns = {"/admin/chat", "/admin/chat/messages"})
+@WebServlet(name = "AdminChatServlet",
+        urlPatterns = {"/admin/chat", "/admin/chat/messages", "/admin/chat/conversations"})
 public class AdminChatServlet extends HttpServlet {
 
     private User currentAdmin(HttpServletRequest request) {
@@ -42,6 +44,15 @@ public class AdminChatServlet extends HttpServlet {
             throws ServletException, IOException {
         if ("/admin/chat/messages".equals(request.getServletPath())) {
             doGetMessages(request, response);
+            return;
+        }
+        if ("/admin/chat/conversations".equals(request.getServletPath())) {
+            if (currentAdmin(request) == null) {
+                ChatJson.error(response, HttpServletResponse.SC_UNAUTHORIZED,
+                        "Chỉ quản trị viên mới được xem tin nhắn.");
+                return;
+            }
+            ChatJson.conversations(response, Database.getChatDao().findConversations());
             return;
         }
         ChatDao dao = Database.getChatDao();

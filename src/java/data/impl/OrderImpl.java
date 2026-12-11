@@ -12,6 +12,7 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import model.CartItem;
 import model.Order;
 import model.OrderItem;
@@ -38,7 +39,18 @@ public class OrderImpl implements OrderDao {
                 rs.getTimestamp("created_at"), rs.getString("email"), rs.getString("province"),
                 rs.getString("payment_method"), rs.getDouble("shipping_fee"),
                 rs.getInt("id_shipper"), rs.getString("shipper_name"), rs.getString("customer_name"),
-                rs.getString("payment_status"), rs.getTimestamp("paid_at"), rs.getString("product_summary"));
+                rs.getString("payment_status"), rs.getTimestamp("paid_at"), rs.getString("product_summary"),
+                optionalString(rs, "payment_token"));
+    }
+
+    /** Đọc cột có thể chưa tồn tại nếu chưa chạy migration mới nhất (trả rỗng thay vì lỗi). */
+    private static String optionalString(ResultSet rs, String column) {
+        try {
+            String v = rs.getString(column);
+            return v == null ? "" : v;
+        } catch (SQLException ex) {
+            return "";
+        }
     }
 
     @Override
@@ -70,8 +82,8 @@ public class OrderImpl implements OrderDao {
                 int orderId;
                 try (PreparedStatement st = con.prepareStatement(
                         "insert into orders(id_user, email, receiver, phone, address, province, note, "
-                                + "payment_method, payment_status, shipping_fee, total) "
-                                + "values(?,?,?,?,?,?,?,?, 'unpaid', ?,?)",
+                                + "payment_method, payment_status, payment_token, shipping_fee, total) "
+                                + "values(?,?,?,?,?,?,?,?, 'unpaid', ?, ?,?)",
                         Statement.RETURN_GENERATED_KEYS)) {
                     st.setInt(1, user.getId());
                     setNullable(st, 2, email);
@@ -81,8 +93,11 @@ public class OrderImpl implements OrderDao {
                     setNullable(st, 6, province);
                     setNullable(st, 7, note);
                     st.setString(8, method);
-                    st.setDouble(9, ship);
-                    st.setDouble(10, subtotal + ship);
+                    // Đơn QR có mã bí mật riêng để điện thoại quét QR xác nhận thanh toán.
+                    if ("QR".equals(method)) st.setString(9, newPaymentToken());
+                    else st.setNull(9, Types.VARCHAR);
+                    st.setDouble(10, ship);
+                    st.setDouble(11, subtotal + ship);
                     st.executeUpdate();
                     try (ResultSet keys = st.getGeneratedKeys()) {
                         if (!keys.next()) throw new SQLException("Không lấy được mã đơn hàng");
@@ -296,6 +311,67 @@ public class OrderImpl implements OrderDao {
     public boolean confirmPaidByAdmin(int orderId) {
         return markPaid("update orders set payment_status='paid', paid_at=now() where id=? "
                 + "and status <> 'cancelled' and payment_status <> 'paid'", orderId);
+    }
+
+    @Override
+    public String ensurePaymentToken(int orderId, int userId) {
+        try (Connection con = MySQLDriver.getConnection()) {
+            String token = null;
+            try (PreparedStatement st = con.prepareStatement(
+                    "select payment_token from orders where id=? and id_user=? "
+                            + "and payment_method in ('QR','VNPAY') and status <> 'cancelled' "
+                            + "and payment_status <> 'paid'")) {
+                st.setInt(1, orderId);
+                st.setInt(2, userId);
+                try (ResultSet rs = st.executeQuery()) {
+                    if (!rs.next()) return null;
+                    token = rs.getString(1);
+                }
+            }
+            if (token != null && !token.isBlank()) return token;
+            String fresh = newPaymentToken();
+            try (PreparedStatement st = con.prepareStatement(
+                    "update orders set payment_token=? where id=? and id_user=? "
+                            + "and (payment_token is null or payment_token='')")) {
+                st.setString(1, fresh);
+                st.setInt(2, orderId);
+                st.setInt(3, userId);
+                if (st.executeUpdate() > 0) return fresh;
+            }
+            // Có thể một request khác vừa tạo mã: đọc lại mã hiện có.
+            try (PreparedStatement st = con.prepareStatement(
+                    "select payment_token from orders where id=? and id_user=?")) {
+                st.setInt(1, orderId);
+                st.setInt(2, userId);
+                try (ResultSet rs = st.executeQuery()) {
+                    return rs.next() ? rs.getString(1) : null;
+                }
+            }
+        } catch (SQLException ex) {
+            System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            return null;
+        }
+    }
+
+    @Override
+    public boolean markPaidByToken(int orderId, String token) {
+        if (token == null || token.isBlank()) return false;
+        try (Connection con = MySQLDriver.getConnection();
+             PreparedStatement st = con.prepareStatement(
+                     "update orders set payment_status='paid', paid_at=now() where id=? "
+                             + "and payment_token=? and payment_method in ('QR','VNPAY') "
+                             + "and status <> 'cancelled' and payment_status <> 'paid'")) {
+            st.setInt(1, orderId);
+            st.setString(2, token);
+            return st.executeUpdate() > 0;
+        } catch (SQLException ex) {
+            System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            return false;
+        }
+    }
+
+    private static String newPaymentToken() {
+        return UUID.randomUUID().toString().replace("-", "");
     }
 
     private boolean markPaid(String sql, int... params) {

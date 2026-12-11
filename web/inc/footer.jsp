@@ -69,9 +69,13 @@
     <span>Lên đầu trang</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
-<%-- ChatBot theo từ khóa (khách chưa đăng nhập cũng dùng được) + chat trực tiếp với shop
-     (cần đăng nhập). Admin không thấy nút này ở storefront. --%>
-<c:if test="${empty sessionScope.user or not sessionScope.user.admin}">
+<%-- Admin đăng nhập: khung chat nổi Tin nhắn khách hàng (chấm đỏ chưa đọc).
+     Khách/khách chưa đăng nhập: ChatBot theo từ khóa + chat trực tiếp với shop. --%>
+<c:choose>
+<c:when test="${not empty sessionScope.user and sessionScope.user.admin}">
+    <jsp:include page="_adminchatwidget.jsp"/>
+</c:when>
+<c:otherwise>
     <button class="fs-chat-btn" type="button" id="fsChatBtn" aria-haspopup="dialog" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>
         <span>ChatBot &amp; shop</span>
@@ -130,7 +134,8 @@
             </c:choose>
         </div>
     </section>
-</c:if>
-<script src="${ctx}/assets/js/hoa-xinh-20261210.js?v=20261211-2"></script>
+</c:otherwise>
+</c:choose>
+<script src="${ctx}/assets/js/hoa-xinh-20261210.js?v=20261211-3"></script>
 </body>
 </html>

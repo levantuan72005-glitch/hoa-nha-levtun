@@ -51,4 +51,16 @@ public interface OrderDao {
      * ghi nhận đã thanh toán khi đơn chưa hủy và chưa thanh toán. Trả về true nếu vừa cập nhật.
      */
     boolean confirmPaidByAdmin(int orderId);
+
+    /**
+     * Lấy mã bí mật xác nhận thanh toán QR của đơn (tạo mới nếu đơn QR chưa thanh toán,
+     * chưa hủy mà chưa có mã — kể cả đơn cũ). Chỉ chủ đơn gọi được. Trả về mã hoặc null.
+     */
+    String ensurePaymentToken(int orderId, int userId);
+
+    /**
+     * Điện thoại quét QR rồi bấm xác nhận: ghi nhận đã thanh toán khi mã bí mật khớp,
+     * đơn là QR, chưa hủy và chưa thanh toán. Trả về true nếu vừa cập nhật.
+     */
+    boolean markPaidByToken(int orderId, String token);
 }

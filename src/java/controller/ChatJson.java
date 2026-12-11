@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.List;
+import model.ChatConversation;
 import model.ChatMessage;
 
 /** Ghi phản hồi JSON cho chat (không cần thư viện ngoài). Nội dung được escape đầy đủ. */
@@ -48,6 +49,31 @@ final class ChatJson {
                         .append(",\"mine\":").append(m.getSenderId() == currentUserId)
                         .append(",\"message\":\"").append(escape(m.getMessage())).append('"')
                         .append(",\"time\":\"").append(escape(m.getCreatedAt())).append("\"}");
+            }
+            sb.append("]}");
+            out.print(sb.toString());
+        }
+    }
+
+    /** Danh sách cuộc trò chuyện cho khung chat nổi của admin, kèm tổng số chưa đọc. */
+    static void conversations(HttpServletResponse response,
+                              List<ChatConversation> conversations) throws IOException {
+        response.setContentType("application/json;charset=UTF-8");
+        response.setHeader("Cache-Control", "no-store");
+        int totalUnread = conversations.stream().mapToInt(ChatConversation::getUnread).sum();
+        try (PrintWriter out = response.getWriter()) {
+            StringBuilder sb = new StringBuilder();
+            sb.append("{\"ok\":true,\"totalUnread\":").append(totalUnread)
+                    .append(",\"conversations\":[");
+            for (int i = 0; i < conversations.size(); i++) {
+                ChatConversation c = conversations.get(i);
+                if (i > 0) sb.append(',');
+                sb.append("{\"customerId\":").append(c.getCustomerId())
+                        .append(",\"name\":\"").append(escape(c.getCustomerName())).append('\"')
+                        .append(",\"email\":\"").append(escape(c.getEmail())).append('\"')
+                        .append(",\"lastMessage\":\"").append(escape(c.getLastMessage())).append('\"')
+                        .append(",\"lastTime\":\"").append(escape(c.getLastTime())).append('\"')
+                        .append(",\"unread\":").append(c.getUnread()).append('}');
             }
             sb.append("]}");
             out.print(sb.toString());

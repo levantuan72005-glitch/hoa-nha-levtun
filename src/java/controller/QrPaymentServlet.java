@@ -8,21 +8,40 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import model.Order;
 import model.User;
 
 /**
- * Thanh toán QR demo: /payment/qr?orderId=... Chỉ chủ đơn xem được (cần đăng nhập, AuthFilter).
- * GET hiện mã QR + số tiền; đơn chỉ được ghi nhận đã thanh toán khi khách bấm
- * "Tôi đã thanh toán" (POST) — không tự động theo thời gian. Đơn đã hủy không thanh toán được,
- * đơn đã thanh toán hiện trạng thái đã thanh toán. Đây là demo cho đồ án, không có tiền thật.
+ * Thanh toán QR demo, không có tiền thật:
+ * - GET  /payment/qr?orderId=...        trang QR của chủ đơn (cần đăng nhập, AuthFilter).
+ *   Mã QR chứa link xác nhận riêng của đơn để điện thoại quét mở trang xác nhận.
+ * - POST /payment/qr                    khách bấm "Tôi đã thanh toán" trên máy tính.
+ * - GET  /payment/qr/status?orderId=... JSON {paid:true/false} cho trang QR tự kiểm tra
+ *   (polling) khi khách xác nhận bằng điện thoại. Chỉ chủ đơn xem được.
+ * - GET/POST /payment/confirm?orderId=...&token=... trang xác nhận công khai cho điện thoại
+ *   quét QR, không cần đăng nhập; mã bí mật token riêng của từng đơn là điều kiện xác nhận.
+ * Đơn chỉ được ghi nhận đã thanh toán khi có người bấm xác nhận, không tự động theo thời gian.
+ * Đơn đã hủy không thanh toán được; đơn đã thanh toán quét lại chỉ hiện đã thành công.
  */
-@WebServlet(name = "QrPaymentServlet", urlPatterns = {"/payment/qr"})
+@WebServlet(name = "QrPaymentServlet",
+        urlPatterns = {"/payment/qr", "/payment/qr/status", "/payment/confirm"})
 public class QrPaymentServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        String path = request.getServletPath();
+        if ("/payment/confirm".equals(path)) {
+            showConfirm(request, response, false);
+            return;
+        }
+        if ("/payment/qr/status".equals(path)) {
+            showStatus(request, response);
+            return;
+        }
         Order order = ownOrder(request, response);
         if (order == null) return;
         if (!order.isQrPayment()) {
@@ -32,9 +51,18 @@ public class QrPaymentServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/orders?id=" + order.getId());
             return;
         }
+        String payload = "";
+        if (order.isQrPayable()) {
+            // Tạo mã bí mật nếu đơn cũ chưa có, QR chứa link xác nhận của đúng đơn này.
+            User user = (User) request.getSession().getAttribute("user");
+            String token = Database.getOrderDao().ensurePaymentToken(order.getId(), user.getId());
+            if (token != null && !token.isBlank()) {
+                payload = confirmUrl(request, order.getId(), token);
+            }
+        }
         request.setAttribute("order", order);
         request.setAttribute("items", Database.getOrderDao().findItems(order.getId()));
-        request.setAttribute("qrPayload", payload(order));
+        request.setAttribute("qrPayload", payload);
         request.setAttribute("title", "Thanh toán QR (demo)");
         request.getRequestDispatcher("/views/qrpayment.jsp").forward(request, response);
     }
@@ -42,6 +70,11 @@ public class QrPaymentServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        if ("/payment/confirm".equals(request.getServletPath())) {
+            showConfirm(request, response, true);
+            return;
+        }
         HttpSession session = request.getSession();
         Order order = ownOrder(request, response);
         if (order == null) return;
@@ -79,11 +112,88 @@ public class QrPaymentServlet extends HttpServlet {
         return order;
     }
 
-    /** Nội dung mã QR (ASCII, ghi rõ là demo để không ai quét trả tiền thật). */
-    private static String payload(Order order) {
-        return "HOA NHA LEVTUN|DON #" + order.getId()
-                + "|SO TIEN " + Math.round(order.getTotal()) + " VND"
-                + "|DEMO - KHONG THANH TOAN THAT";
+    /** JSON trạng thái thanh toán cho trang QR polling; chỉ chủ đơn xem được. */
+    private void showStatus(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        User user = (User) request.getSession().getAttribute("user");
+        int id = parseInt(request.getParameter("orderId"));
+        Order order = id > 0 ? Database.getOrderDao().find(id) : null;
+        response.setContentType("application/json;charset=UTF-8");
+        response.setHeader("Cache-Control", "no-store");
+        try (PrintWriter out = response.getWriter()) {
+            if (user == null || order == null || order.getIdUser() != user.getId()) {
+                response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                out.print("{\"ok\":false,\"paid\":false}");
+            } else {
+                out.print("{\"ok\":true,\"paid\":" + order.isPaid()
+                        + ",\"cancelled\":" + "cancelled".equals(order.getStatus()) + "}");
+            }
+        }
+    }
+
+    /**
+     * Trang xác nhận khi điện thoại quét QR. Không cần đăng nhập nhưng bắt buộc đúng
+     * mã bí mật của đơn; sai mã thì không lộ bất kỳ thông tin đơn hàng nào.
+     */
+    private void showConfirm(HttpServletRequest request, HttpServletResponse response, boolean isPost)
+            throws ServletException, IOException {
+        int id = parseInt(request.getParameter("orderId"));
+        String token = request.getParameter("token");
+        Order order = id > 0 ? Database.getOrderDao().find(id) : null;
+        boolean valid = order != null && order.isQrPayment()
+                && tokenMatches(order.getPaymentToken(), token);
+        if (!valid) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            request.setAttribute("state", "invalid");
+            request.setAttribute("title", "Xác nhận thanh toán");
+            request.getRequestDispatcher("/views/paymentconfirm.jsp").forward(request, response);
+            return;
+        }
+        if (isPost && !order.isPaid() && !"cancelled".equals(order.getStatus())) {
+            Database.getOrderDao().markPaidByToken(order.getId(), token);
+            order = Database.getOrderDao().find(order.getId()); // đọc lại trạng thái mới nhất
+        }
+        String state = order.isPaid() ? "paid"
+                : "cancelled".equals(order.getStatus()) ? "cancelled" : "confirm";
+        request.setAttribute("state", state);
+        request.setAttribute("order", order);
+        request.setAttribute("token", token);
+        request.setAttribute("title", "Xác nhận thanh toán");
+        request.getRequestDispatcher("/views/paymentconfirm.jsp").forward(request, response);
+    }
+
+    /** So sánh mã bí mật theo kiểu constant-time để tránh dò mã theo thời gian phản hồi. */
+    static boolean tokenMatches(String expected, String actual) {
+        if (expected == null || expected.isBlank() || actual == null || actual.isBlank()) return false;
+        return MessageDigest.isEqual(
+                expected.getBytes(StandardCharsets.UTF_8),
+                actual.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Link tuyệt đối tới trang xác nhận, theo đúng địa chỉ web đang chạy (Render/localhost). */
+    private static String confirmUrl(HttpServletRequest request, int orderId, String token) {
+        return origin(request) + request.getContextPath()
+                + "/payment/confirm?orderId=" + orderId + "&token=" + token;
+    }
+
+    private static String origin(HttpServletRequest request) {
+        // Sau proxy của Render, địa chỉ thật nằm ở X-Forwarded-Proto / X-Forwarded-Host.
+        String proto = firstHeader(request, "X-Forwarded-Proto");
+        if (proto == null) proto = request.getScheme();
+        String host = firstHeader(request, "X-Forwarded-Host");
+        if (host == null) {
+            host = request.getServerName();
+            int port = request.getServerPort();
+            boolean standard = ("https".equals(proto) && port == 443)
+                    || ("http".equals(proto) && port == 80);
+            if (!standard && port > 0) host = host + ":" + port;
+        }
+        return proto + "://" + host;
+    }
+
+    private static String firstHeader(HttpServletRequest request, String name) {
+        String value = request.getHeader(name);
+        if (value == null || value.isBlank()) return null;
+        return value.split(",")[0].trim();
     }
 
     private static void flash(HttpSession session, String message, String type) {

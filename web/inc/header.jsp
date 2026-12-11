@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="${ctx}/assets/favicon.svg">
     <link rel="stylesheet" href="${ctx}/assets/css/bootstrap.min.css?v=20261210-3"/>
-    <link rel="stylesheet" href="${ctx}/assets/css/hoa-xinh-20261210.css?v=20261211-2"/>
+    <link rel="stylesheet" href="${ctx}/assets/css/hoa-xinh-20261210.css?v=20261211-3"/>
     <script src="${ctx}/assets/js/bootstrap.bundle.min.js?v=20261210-2" defer></script>
     <style>/* critical: tranh overlay/drawer/mega/icon vo layout khi CSS ngoai bi cache */
     .fs-search-overlay,.fs-drawer-backdrop{visibility:hidden;opacity:0;pointer-events:none}

@@ -25,12 +25,13 @@ public class Order {
     private final String paymentStatus; // 'unpaid' = chưa thanh toán, 'paid' = đã thanh toán
     private final Timestamp paidAt;     // thời điểm ghi nhận đã thanh toán (null nếu chưa)
     private final String productSummary; // tóm tắt sản phẩm, ví dụ "Bó hồng x2, Giỏ lan x1"
+    private final String paymentToken;   // mã bí mật riêng của đơn QR để điện thoại quét xác nhận (null/rỗng nếu chưa có)
 
     public Order(int id, int idUser, String receiver, String phone, String address, String note,
                  double total, String status, Timestamp createdAt,
                  String email, String province, String paymentMethod, double shippingFee,
                  int shipperId, String shipperName, String customerName,
-                 String paymentStatus, Timestamp paidAt, String productSummary) {
+                 String paymentStatus, Timestamp paidAt, String productSummary, String paymentToken) {
         this.id = id;
         this.idUser = idUser;
         this.receiver = receiver;
@@ -53,6 +54,17 @@ public class Order {
         this.paymentStatus = "paid".equalsIgnoreCase(paymentStatus) ? "paid" : "unpaid";
         this.paidAt = paidAt;
         this.productSummary = productSummary == null ? "" : productSummary;
+        this.paymentToken = paymentToken == null ? "" : paymentToken;
+    }
+
+    public Order(int id, int idUser, String receiver, String phone, String address, String note,
+                 double total, String status, Timestamp createdAt,
+                 String email, String province, String paymentMethod, double shippingFee,
+                 int shipperId, String shipperName, String customerName,
+                 String paymentStatus, Timestamp paidAt, String productSummary) {
+        this(id, idUser, receiver, phone, address, note, total, status, createdAt,
+                email, province, paymentMethod, shippingFee, shipperId, shipperName, customerName,
+                paymentStatus, paidAt, productSummary, "");
     }
 
     public Order(int id, int idUser, String receiver, String phone, String address, String note,
@@ -89,6 +101,7 @@ public class Order {
     public String getPaymentStatus() { return paymentStatus; }
     public Timestamp getPaidAt() { return paidAt; }
     public String getProductSummary() { return productSummary; }
+    public String getPaymentToken() { return paymentToken; }
 
     public boolean isPaid() { return "paid".equals(paymentStatus); }
     public boolean isQrPayment() { return "QR".equals(paymentMethod); }
